@@ -1,0 +1,96 @@
+---
+# ==========================================
+# Configure Jenkins Master
+# ==========================================
+
+- name: Configure Jenkins Master
+  hosts: master
+  become: yes
+
+  tasks:
+
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Java
+      apt:
+        name: openjdk-21-jdk
+        state: present
+
+    - name: Install required packages
+      apt:
+        name:
+          - curl
+          - gnupg
+        state: present
+
+    - name: Download Jenkins GPG key
+      shell: |
+        curl -fsSL https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key \
+        | gpg --dearmor \
+        | tee /usr/share/keyrings/jenkins-keyring.gpg > /dev/null
+
+    - name: Add Jenkins repository
+      shell: |
+        echo "deb [signed-by=/usr/share/keyrings/jenkins-keyring.gpg] https://pkg.jenkins.io/debian-stable binary/" \
+        > /etc/apt/sources.list.d/jenkins.list
+
+    - name: Update apt
+      apt:
+        update_cache: yes
+
+    - name: Install Jenkins
+      apt:
+        name: jenkins
+        state: present
+
+    - name: Enable Jenkins
+      service:
+        name: jenkins
+        enabled: yes
+
+    - name: Start Jenkins
+      service:
+        name: jenkins
+        state: started
+
+# ==========================================
+# Configure Build Agent
+# ==========================================
+
+- name: Configure Build Agent
+  hosts: agent
+  become: yes
+
+  tasks:
+
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Java
+      apt:
+        name: openjdk-21-jdk
+        state: present
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+
+    - name: Enable Docker
+      service:
+        name: docker
+        enabled: yes
+
+    - name: Start Docker
+      service:
+        name: docker
+        state: started
+
+    - name: Add ubuntu user to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: yes

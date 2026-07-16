@@ -1,0 +1,8 @@
+[master]
+172.31.33.28 ansible_user=ubuntu
+
+[agent]
+172.31.33.214 ansible_user=ubuntu
+
+[kube]
+172.31.42.164 ansible_user=ubuntu
